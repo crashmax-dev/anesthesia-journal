@@ -4,7 +4,7 @@ import { copyFileSync } from 'node:fs'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
 
-const base = '/medicine-app/'
+const base = '/anesthesia-journal/'
 
 export default defineConfig({
   base,
