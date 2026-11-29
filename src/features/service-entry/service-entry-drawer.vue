@@ -2,7 +2,6 @@
   <app-drawer
     v-model:open="open"
     :title="selected?.quantityMode === 'counter' ? 'Добавить осмотр' : 'Добавить услугу'"
-    description="Фамилия и время сохранятся в журнал."
   >
     <label class="label">
       Услуга
