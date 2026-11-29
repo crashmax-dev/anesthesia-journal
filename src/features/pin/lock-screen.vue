@@ -29,7 +29,7 @@
 import { ref } from 'vue'
 
 import PinPad from '@/shared/ui/pin-pad.vue'
-import { JournalError } from '@/shared/db/types'
+import { journalErrorMessage } from '@/shared/domain/error'
 import { unlock, useJournal } from '@/shared/state/journal'
 import { firstIssue, PinSchema } from '@/shared/domain/schemas'
 
@@ -50,9 +50,7 @@ async function submit() {
   try {
     await unlock(parsed.output)
   } catch (reason) {
-    error.value = reason instanceof JournalError
-      ? reason.message
-      : 'Неверный PIN'
+    error.value = journalErrorMessage(reason, 'Неверный PIN')
     pin.value = ''
   } finally {
     pending.value = false

@@ -1,10 +1,7 @@
 <template>
   <section>
     <page-header title="Отчеты" />
-    <div
-      class="segmented"
-      style="margin-top: 16px"
-    >
+    <div class="segmented below">
       <button
         type="button"
         :data-active="mode === 'month'"
@@ -27,7 +24,7 @@
         Период
       </button>
     </div>
-    <div style="margin-top: 16px">
+    <div class="below">
       <month-switcher
         v-if="mode === 'month'"
         :month="anchor"
@@ -61,10 +58,7 @@
         v-model:end="end"
       />
     </div>
-    <div
-      class="stack"
-      style="margin-top: 16px"
-    >
+    <div class="stack below">
       <article class="stat">
         <span class="muted">Услуги</span>
         <p class="count">
@@ -104,8 +98,7 @@
     </ul>
     <div
       v-if="chartItems.length"
-      class="card chart-wrap"
-      style="margin-top: 16px"
+      class="card chart-wrap below"
     >
       <service-chart
         :labels="chartItems.map(item => item.name)"
@@ -147,7 +140,7 @@ import { buildReport } from '@/shared/domain/stats'
 import { useJournal } from '@/shared/state/journal'
 import { currentMonthDate, formatMinutes, formatMonth, monthPeriod, rangePeriod, yearPeriod } from '@/shared/domain/dates'
 
-const ServiceChart = defineAsyncComponent(() => import('@/pages/service-chart.vue'))
+const ServiceChart = defineAsyncComponent(() => import('@/shared/ui/service-chart.vue'))
 const journal = useJournal()
 const mode = ref<'month' | 'year' | 'range'>('month')
 const anchor = shallowRef<CalendarDate>(currentMonthDate())

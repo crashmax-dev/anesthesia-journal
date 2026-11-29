@@ -5,9 +5,8 @@
       :parents="[{ label: 'Настройки', to: { name: 'more' } }]"
     />
     <button
-      class="btn btn-primary btn-block"
+      class="btn btn-primary btn-block below"
       type="button"
-      style="margin-top: 16px"
       @click="openCreate"
     >
       <plus :size="18" /> Добавить
@@ -91,8 +90,8 @@ import PageHeader from '@/shared/ui/page-header.vue'
 import ColorSwatches from '@/shared/ui/color-swatches.vue'
 import ConfirmDialog from '@/shared/ui/confirm-dialog.vue'
 import NumberStepper from '@/shared/ui/number-stepper.vue'
-import { PALETTE } from '@/shared/db/defaults'
-import { JournalError } from '@/shared/db/types'
+import { PALETTE } from '@/shared/ui/palette'
+import { journalErrorMessage } from '@/shared/domain/error'
 import { deleteShiftType, saveShiftType, useJournal } from '@/shared/state/journal'
 import type { ShiftType } from '@/shared/db/types'
 
@@ -134,9 +133,7 @@ async function submit() {
     })
     open.value = false
   } catch (reason) {
-    error.value = reason instanceof JournalError
-      ? reason.message
-      : 'Не удалось сохранить'
+    error.value = journalErrorMessage(reason, 'Не удалось сохранить')
   }
 }
 
@@ -147,9 +144,7 @@ async function remove() {
     confirmDelete.value = false
     open.value = false
   } catch (reason) {
-    error.value = reason instanceof JournalError
-      ? reason.message
-      : 'Нельзя удалить'
+    error.value = journalErrorMessage(reason, 'Нельзя удалить')
     confirmDelete.value = false
   }
 }

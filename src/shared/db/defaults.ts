@@ -1,25 +1,15 @@
 import { createId } from '@/shared/id'
-import type { ServiceType, ShiftType } from '@/shared/db/types'
-
-export const PALETTE = [
-  '#7c5cff',
-  '#5b8cff',
-  '#3dbea0',
-  '#e0a15a',
-  '#e06b8a',
-  '#c4b5fd',
-  '#f0d36a',
-  '#8fd3ff',
-]
+import { PALETTE } from '@/shared/ui/palette'
+import type { QuantityMode, ServiceType, ShiftType } from '@/shared/db/types'
 
 export function defaultServiceTypes(): ServiceType[] {
-  const items: Array<Pick<ServiceType, 'name' | 'quantityMode' | 'color'>> = [
-    { name: 'Блокада', quantityMode: 'single', color: '#7c5cff' },
-    { name: 'Общий наркоз', quantityMode: 'single', color: '#5b8cff' },
-    { name: 'В/в', quantityMode: 'single', color: '#3dbea0' },
-    { name: 'Спинальная', quantityMode: 'single', color: '#e0a15a' },
-    { name: 'Эпидуральная', quantityMode: 'single', color: '#e06b8a' },
-    { name: 'Осмотры', quantityMode: 'counter', color: '#c4b5fd' },
+  const items: Array<{ name: string, quantityMode: QuantityMode, color: string }> = [
+    { name: 'Блокада', quantityMode: 'single', color: PALETTE[0] },
+    { name: 'Общий наркоз', quantityMode: 'single', color: PALETTE[1] },
+    { name: 'В/в', quantityMode: 'single', color: PALETTE[2] },
+    { name: 'Спинальная', quantityMode: 'single', color: PALETTE[3] },
+    { name: 'Эпидуральная', quantityMode: 'single', color: PALETTE[4] },
+    { name: 'Осмотры', quantityMode: 'counter', color: PALETTE[5] },
   ]
   return items.map((item, index) => ({
     id: createId(),
@@ -34,19 +24,19 @@ export function defaultShiftTypes(): ShiftType[] {
     {
       id: createId(),
       name: 'Дневная больница',
-      color: '#5b8cff',
+      color: PALETTE[1],
       defaultDurationMinutes: 8 * 60,
     },
     {
       id: createId(),
       name: 'Клиника',
-      color: '#3dbea0',
+      color: PALETTE[2],
       defaultDurationMinutes: 12 * 60,
     },
     {
       id: createId(),
       name: 'Больница',
-      color: '#e0a15a',
+      color: PALETTE[3],
       defaultDurationMinutes: 24 * 60,
     },
   ]

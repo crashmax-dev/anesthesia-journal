@@ -1,6 +1,13 @@
-import type { JournalPayload, ThemeName } from '@/shared/db/types'
-
 import * as v from 'valibot'
+
+export const PIN_LENGTHS = [4, 6] as const
+export const MIN_SHIFT_MINUTES = 1
+export const MAX_SHIFT_MINUTES = 48 * 60
+
+export const PinLengthSchema = v.picklist(PIN_LENGTHS)
+export type PinLength = v.InferOutput<typeof PinLengthSchema>
+
+const pinPattern = new RegExp(`^(?:${PIN_LENGTHS.map(length => `\\d{${length}}`).join('|')})$`)
 
 export const SurnameSchema = v.pipe(
   v.string(),
@@ -12,7 +19,7 @@ export const SurnameSchema = v.pipe(
 
 export const PinSchema = v.pipe(
   v.string(),
-  v.regex(/^\d{4}$|^\d{6}$/, 'PIN — 4 или 6 цифр'),
+  v.regex(pinPattern, 'PIN — 4 или 6 цифр'),
 )
 
 export const NameSchema = v.pipe(
@@ -22,10 +29,13 @@ export const NameSchema = v.pipe(
   v.maxLength(80, 'Слишком длинное название'),
 )
 
+const QuantityModeSchema = v.picklist(['single', 'counter'])
+export type QuantityMode = v.InferOutput<typeof QuantityModeSchema>
+
 const ServiceTypeSchema = v.object({
   id: v.string(),
   name: v.string(),
-  quantityMode: v.picklist(['single', 'counter']),
+  quantityMode: QuantityModeSchema,
   sortOrder: v.number(),
   color: v.string(),
   archived: v.boolean(),
@@ -45,7 +55,7 @@ const ShiftTypeSchema = v.object({
   id: v.string(),
   name: v.string(),
   color: v.string(),
-  defaultDurationMinutes: v.pipe(v.number(), v.minValue(1)),
+  defaultDurationMinutes: v.pipe(v.number(), v.minValue(MIN_SHIFT_MINUTES)),
 })
 
 const ShiftSchema = v.object({
@@ -78,7 +88,15 @@ export const JournalPayloadSchema = v.object({
   events: v.array(EventSchema),
 })
 
-const ThemeSchema = v.picklist(['dark', 'light'])
+export type ServiceType = v.InferOutput<typeof ServiceTypeSchema>
+export type ServiceEntry = v.InferOutput<typeof EntrySchema>
+export type ShiftType = v.InferOutput<typeof ShiftTypeSchema>
+export type Shift = v.InferOutput<typeof ShiftSchema>
+export type CalendarEvent = v.InferOutput<typeof EventSchema>
+export type JournalPayload = v.InferOutput<typeof JournalPayloadSchema>
+
+export const ThemeSchema = v.picklist(['dark', 'light'])
+export type ThemeName = v.InferOutput<typeof ThemeSchema>
 
 export const BackupSchema = v.variant('encrypted', [
   v.object({
@@ -99,7 +117,7 @@ export const BackupSchema = v.variant('encrypted', [
     theme: ThemeSchema,
     salt: v.string(),
     iterations: v.pipe(v.number(), v.integer(), v.minValue(1000)),
-    pinLength: v.optional(v.picklist([4, 6])),
+    pinLength: v.optional(PinLengthSchema),
     iv: v.string(),
     ciphertext: v.string(),
   }),
@@ -115,8 +133,4 @@ export function parseJournalPayload(value: unknown): JournalPayload {
 
 export function firstIssue(result: { issues?: { message: string }[] }, fallback: string): string {
   return result.issues?.[0]?.message ?? fallback
-}
-
-export function isTheme(value: string): value is ThemeName {
-  return value === 'dark' || value === 'light'
 }

@@ -1,10 +1,7 @@
 <template>
   <section>
     <page-header title="Настройки" />
-    <div
-      class="stack link-list"
-      style="margin-top: 18px"
-    >
+    <div class="stack link-list below">
       <router-link :to="{ name: 'services' }">
         <stethoscope :size="18" />
         <span>Услуги</span>

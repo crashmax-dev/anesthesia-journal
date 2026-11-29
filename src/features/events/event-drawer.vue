@@ -72,13 +72,10 @@ import AppDrawer from '@/shared/ui/app-drawer.vue'
 import ColorSwatches from '@/shared/ui/color-swatches.vue'
 import ConfirmDialog from '@/shared/ui/confirm-dialog.vue'
 import DateTimeFields from '@/shared/ui/date-time-fields.vue'
-import { JournalError } from '@/shared/db/types'
+import { journalErrorMessage } from '@/shared/domain/error'
 import { deleteEvent, saveEvent } from '@/shared/state/journal'
-import { firstIssue, NameSchema } from '@/shared/domain/schemas'
 import { formatDayLong, fromIso, timeOf, toIso, zonedFromParts } from '@/shared/domain/dates'
 import type { CalendarEvent } from '@/shared/db/types'
-
-import * as v from 'valibot'
 
 const props = defineProps<{ date: CalendarDate, event?: CalendarEvent | null }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -115,11 +112,6 @@ watch(open, (isOpen) => {
 })
 
 async function submit() {
-  const parsed = v.safeParse(NameSchema, title.value)
-  if (!parsed.success) {
-    error.value = firstIssue(parsed, 'Введите название события')
-    return
-  }
   const start = allDay.value
     ? zonedFromParts(date.value, 0, 0)
     : zonedFromParts(date.value, time.value.hour, time.value.minute)
@@ -131,7 +123,7 @@ async function submit() {
   try {
     await saveEvent({
       id: editing.value?.id,
-      title: parsed.output,
+      title: title.value,
       description: description.value,
       color: color.value,
       allDay: allDay.value,
@@ -142,9 +134,7 @@ async function submit() {
     })
     open.value = false
   } catch (reason) {
-    error.value = reason instanceof JournalError
-      ? reason.message
-      : 'Не удалось сохранить событие'
+    error.value = journalErrorMessage(reason, 'Не удалось сохранить событие')
   } finally {
     pending.value = false
   }

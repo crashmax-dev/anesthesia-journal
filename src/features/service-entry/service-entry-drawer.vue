@@ -63,13 +63,10 @@ import type { CalendarDate, Time } from '@internationalized/date'
 import AppDrawer from '@/shared/ui/app-drawer.vue'
 import NumberStepper from '@/shared/ui/number-stepper.vue'
 import DateTimeFields from '@/shared/ui/date-time-fields.vue'
-import { JournalError } from '@/shared/db/types'
+import { journalErrorMessage } from '@/shared/domain/error'
 import { saveEntry, useJournal } from '@/shared/state/journal'
-import { firstIssue, SurnameSchema } from '@/shared/domain/schemas'
 import { fromIso, nowParts, timeOf, toIso, zonedFromParts } from '@/shared/domain/dates'
 import type { ServiceEntry } from '@/shared/db/types'
-
-import * as v from 'valibot'
 
 const props = defineProps<{ serviceTypeId?: string | null, entry?: ServiceEntry | null }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -106,11 +103,6 @@ watch(open, (isOpen) => {
 })
 
 async function submit() {
-  const parsed = v.safeParse(SurnameSchema, surname.value)
-  if (!parsed.success) {
-    error.value = firstIssue(parsed, 'Введите фамилию')
-    return
-  }
   if (!selected.value) {
     error.value = 'Выберите услугу'
     return
@@ -121,15 +113,13 @@ async function submit() {
     await saveEntry({
       id: props.entry?.id,
       serviceTypeId: selected.value.id,
-      patientLastName: parsed.output,
+      patientLastName: surname.value,
       quantity: quantity.value,
       performedAt: toIso(zonedFromParts(date.value, time.value.hour, time.value.minute)),
     })
     open.value = false
   } catch (reason) {
-    error.value = reason instanceof JournalError
-      ? reason.message
-      : 'Не удалось сохранить'
+    error.value = journalErrorMessage(reason, 'Не удалось сохранить')
   } finally {
     pending.value = false
   }

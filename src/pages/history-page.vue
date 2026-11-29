@@ -4,10 +4,7 @@
       title="История"
       :parents="[{ label: 'Учет', to: accountingLink }]"
     />
-    <div
-      class="stack"
-      style="margin-top: 16px"
-    >
+    <div class="stack below">
       <label class="label">
         Фамилия
         <input

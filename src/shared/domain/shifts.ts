@@ -1,10 +1,12 @@
 import { parseDate, toCalendarDate } from '@internationalized/date'
 
 import { createId } from '@/shared/id'
-import { JournalError } from '@/shared/db/types'
+import { readName } from '@/shared/domain/text'
+import { JournalError } from '@/shared/domain/error'
+import { MAX_SHIFT_MINUTES } from '@/shared/domain/schemas'
 import { dayBounds, formatShortDay, formatTime, fromIso, isoMs, toIso } from '@/shared/domain/dates'
 import type { DayParts, Period } from '@/shared/domain/dates'
-import type { CalendarEvent, Shift } from '@/shared/db/types'
+import type { CalendarEvent, JournalPayload, SeriesScope, Shift } from '@/shared/db/types'
 
 export interface ShiftDraft {
   shiftTypeId: string
@@ -103,6 +105,59 @@ export function retimeShift(shift: Shift, draft: ShiftDraft): Shift {
     color: draft.color,
     startAt: toIso(start),
     endAt: toIso(end),
+  }
+}
+
+export function assertShiftDuration(startAt: string, endAt: string) {
+  const minutes = durationMinutes(startAt, endAt)
+  if (minutes <= 0) throw new JournalError('Окончание должно быть позже начала')
+  if (minutes > MAX_SHIFT_MINUTES) throw new JournalError('Длительность смены должна быть от 1 минуты до 48 часов')
+}
+
+function shiftsInScope(shifts: Shift[], current: Shift, scope: SeriesScope) {
+  if (!current.seriesId || scope === 'one') return [current]
+  const series = shifts.filter(item => item.seriesId === current.seriesId)
+  if (scope === 'following') return series.filter(item => (item.seriesIndex ?? 0) >= (current.seriesIndex ?? 0))
+  return series
+}
+
+export function applyShift(payload: JournalPayload, input: { draft: ShiftDraft, editingId: string | null, scope: SeriesScope }): JournalPayload {
+  const draft = {
+    ...input.draft,
+    title: readName(input.draft.title),
+  }
+  assertShiftDuration(draft.startAt, draft.endAt)
+  if (!input.editingId) {
+    const created = expandWeekly(draft)
+    assertNoOverlap(payload.shifts, created, new Set())
+    return {
+      ...payload,
+      shifts: [
+        ...payload.shifts,
+        ...created,
+      ],
+    }
+  }
+  const current = payload.shifts.find(item => item.id === input.editingId)
+  if (!current) throw new JournalError('Смена не найдена')
+  const targets = shiftsInScope(payload.shifts, current, input.scope)
+  const ignore = new Set(targets.map(item => item.id))
+  const updated = targets.map(item => retimeShift(item, draft))
+  assertNoOverlap(payload.shifts, updated, ignore)
+  const byId = new Map(updated.map(item => [item.id, item]))
+  return {
+    ...payload,
+    shifts: payload.shifts.map(item => byId.get(item.id) ?? item),
+  }
+}
+
+export function removeShift(payload: JournalPayload, id: string, scope: SeriesScope): JournalPayload {
+  const current = payload.shifts.find(item => item.id === id)
+  if (!current) return payload
+  const ids = new Set(shiftsInScope(payload.shifts, current, scope).map(item => item.id))
+  return {
+    ...payload,
+    shifts: payload.shifts.filter(item => !ids.has(item.id)),
   }
 }
 

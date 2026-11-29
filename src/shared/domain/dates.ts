@@ -153,17 +153,9 @@ export function monthGrid(anchor: DayParts): CalendarDate[] {
   return days
 }
 
-export function sameCalendarDay(iso: string, date: DayParts): boolean {
-  return toCalendarDate(fromIso(iso)).compare(gregorian(date)) === 0
-}
-
 export function formatMonth(date: DayParts): string {
   const label = monthFormatter.format(zonedFromParts(date, 12, 0).toDate()).replace(' г.', '')
   return label.charAt(0).toLocaleUpperCase('ru-RU') + label.slice(1)
-}
-
-export function formatYear(date: DayParts): string {
-  return String(date.year)
 }
 
 export function formatDayLong(date: DayParts): string {
@@ -177,6 +169,18 @@ export function formatShortDay(iso: string): string {
 
 export function formatTime(iso: string): string {
   return timeFormatter.format(fromIso(iso).toDate())
+}
+
+export function formatExportDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('ru-RU')
+}
+
+export function formatExportTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+}
+
+export function formatExportDateTime(iso: string): string {
+  return new Date(iso).toLocaleString('ru-RU')
 }
 
 export function formatMinutes(minutes: number): string {

@@ -70,7 +70,7 @@ import { computed, ref, watch } from 'vue'
 
 import PinPad from '@/shared/ui/pin-pad.vue'
 import AppDrawer from '@/shared/ui/app-drawer.vue'
-import { JournalError } from '@/shared/db/types'
+import { journalErrorMessage } from '@/shared/domain/error'
 import { changePin, checkPin, disablePin, enablePin, useJournal } from '@/shared/state/journal'
 import type { PinLength } from '@/shared/db/types'
 
@@ -187,9 +187,7 @@ async function submit() {
     await changePin(draft.value, value)
     finish('PIN изменен, журнал перешифрован.')
   } catch (reason) {
-    error.value = reason instanceof JournalError
-      ? reason.message
-      : 'Не получилось'
+    error.value = journalErrorMessage(reason, 'Не получилось')
     pin.value = ''
     if (stage.value === 'fresh-repeat') stage.value = 'fresh'
   } finally {

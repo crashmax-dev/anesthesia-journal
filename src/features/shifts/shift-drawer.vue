@@ -134,13 +134,10 @@ import AppDrawer from '@/shared/ui/app-drawer.vue'
 import ColorSwatches from '@/shared/ui/color-swatches.vue'
 import ConfirmDialog from '@/shared/ui/confirm-dialog.vue'
 import DateTimeFields from '@/shared/ui/date-time-fields.vue'
-import { JournalError } from '@/shared/db/types'
-import { firstIssue, NameSchema } from '@/shared/domain/schemas'
+import { journalErrorMessage } from '@/shared/domain/error'
 import { deleteShift, saveShift, useJournal } from '@/shared/state/journal'
 import { addMinutes, combineDateTime, formatDayLong, fromIso, parseDayParam, timeOf } from '@/shared/domain/dates'
 import type { SeriesScope, Shift } from '@/shared/db/types'
-
-import * as v from 'valibot'
 
 const props = defineProps<{ date: CalendarDate, shift?: Shift | null }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -205,25 +202,16 @@ watch(open, (isOpen) => {
 })
 
 async function submit() {
-  const parsed = v.safeParse(NameSchema, title.value)
-  if (!parsed.success) {
-    error.value = firstIssue(parsed, 'Введите название смены')
-    return
-  }
   const interval = combineDateTime(
     { date: startDate.value, time: startTime.value },
     { date: endDate.value, time: endTime.value },
   )
-  if (interval.minutes <= 0) {
-    error.value = 'Окончание должно быть позже начала'
-    return
-  }
   pending.value = true
   error.value = ''
   try {
     await saveShift({
       shiftTypeId: shiftTypeId.value,
-      title: parsed.output,
+      title: title.value,
       color: color.value,
       startAt: interval.startAt,
       endAt: interval.endAt,
@@ -233,9 +221,7 @@ async function submit() {
     }, editing.value?.id ?? null, scope.value)
     open.value = false
   } catch (reason) {
-    error.value = reason instanceof JournalError
-      ? reason.message
-      : 'Не удалось сохранить смену'
+    error.value = journalErrorMessage(reason, 'Не удалось сохранить смену')
   } finally {
     pending.value = false
   }

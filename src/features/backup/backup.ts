@@ -1,4 +1,4 @@
-import { JournalError } from '@/shared/db/types'
+import { JournalError } from '@/shared/domain/error'
 import { downloadBlob } from '@/shared/lib/download'
 import { BackupSchema } from '@/shared/domain/schemas'
 import { currentBackup, readEncryptedBackup, replaceJournal } from '@/shared/state/journal'

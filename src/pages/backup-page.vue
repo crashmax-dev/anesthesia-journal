@@ -8,17 +8,13 @@
       На iPhone система может удалить данные редко открываемого приложения с экрана «Домой». Храните файл копии отдельно.
     </p>
     <button
-      class="btn btn-primary"
+      class="btn btn-primary below"
       type="button"
-      style="margin-top: 16px"
       @click="saveCopy"
     >
       Скачать резервную копию
     </button>
-    <label
-      class="label"
-      style="margin-top: 16px"
-    >
+    <label class="label below">
       Восстановить из файла
       <input
         class="field"
@@ -140,8 +136,8 @@ import type { CalendarDate } from '@internationalized/date'
 import PinPad from '@/shared/ui/pin-pad.vue'
 import PageHeader from '@/shared/ui/page-header.vue'
 import DateRangeField from '@/shared/ui/date-range-field.vue'
-import { JournalError } from '@/shared/db/types'
 import { buildReport } from '@/shared/domain/stats'
+import { journalErrorMessage } from '@/shared/domain/error'
 import { readEncryptedBackup, useJournal } from '@/shared/state/journal'
 import { currentMonthDate, formatMinutes, rangePeriod } from '@/shared/domain/dates'
 import { downloadCsv, downloadPdf, downloadXlsx, rowsForPeriod } from '@/features/export/export-report'
@@ -167,9 +163,7 @@ const period = computed(() => rangePeriod(start.value, end.value))
 const names = computed(() => new Map(journal.serviceTypes.map(item => [item.id, item.name])))
 
 function fail(reason: unknown) {
-  error.value = reason instanceof JournalError
-    ? reason.message
-    : 'Не получилось'
+  error.value = journalErrorMessage(reason, 'Не получилось')
 }
 
 async function saveCopy() {

@@ -1,7 +1,7 @@
 <template>
   <section>
     <page-header title="Учет" />
-    <div style="margin-top: 18px">
+    <div class="below">
       <month-switcher
         :month="month"
         @shift="shift"

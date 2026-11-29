@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { PALETTE } from '@/shared/db/defaults'
+import { PALETTE } from '@/shared/ui/palette'
 
 const color = defineModel<string>({ required: true })
 </script>

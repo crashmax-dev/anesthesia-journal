@@ -33,7 +33,7 @@ import { RouterView } from 'vue-router'
 
 import TabBar from '@/shared/ui/tab-bar.vue'
 import PwaPrompt from '@/shared/ui/pwa-prompt.vue'
-import LockScreen from '@/shared/ui/lock-screen.vue'
+import LockScreen from '@/features/pin/lock-screen.vue'
 import { useJournal } from '@/shared/state/journal'
 
 const journal = useJournal()

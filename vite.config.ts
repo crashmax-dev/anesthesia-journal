@@ -1,7 +1,7 @@
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
 import { copyFileSync } from 'node:fs'
 import { VitePWA } from 'vite-plugin-pwa'
+import { defineConfig } from 'vitest/config'
 import { fileURLToPath, URL } from 'node:url'
 
 const base = '/anesthesia-journal/'
@@ -55,5 +55,12 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
+  },
+  test: {
+    environment: 'node',
+    env: {
+      TZ: 'Europe/Moscow',
+    },
+    include: ['src/**/*.test.ts'],
   },
 })

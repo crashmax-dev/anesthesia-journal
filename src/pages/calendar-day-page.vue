@@ -7,10 +7,7 @@
     <p class="total-pill">
       <strong class="count">{{ total }}</strong><span class="muted">услуг</span>
     </p>
-    <div
-      class="split"
-      style="margin-top: 16px"
-    >
+    <div class="split below">
       <button
         class="btn btn-primary"
         type="button"

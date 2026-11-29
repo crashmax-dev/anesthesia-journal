@@ -154,4 +154,86 @@ export default antfu({
     'regexp/no-super-linear-backtracking': 'off',
     'regexp/no-obscure-range': 'off',
   },
+}, {
+  files: ['src/shared/domain/**/*.ts'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          { name: 'vue', message: 'Домен не зависит от Vue.' },
+          { name: 'vue-router', message: 'Домен не зависит от Vue.' },
+          { name: 'dexie', message: 'Домен не зависит от базы.' },
+        ],
+        patterns: [
+          {
+            group: [
+              '@noble/*',
+              '@/shared/state/*',
+              '@/shared/crypto/*',
+              '@/shared/db/db',
+            ],
+            message: 'Домен не зависит от сессии, шифрования и подключения к базе.',
+          },
+        ],
+      },
+    ],
+  },
+}, {
+  files: ['src/shared/ui/**/*.{ts,vue}'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['@/shared/state/*'],
+            message: 'Компоненты интерфейса не обращаются к журналу.',
+          },
+        ],
+      },
+    ],
+  },
+}, {
+  files: ['src/shared/db/**/*.ts'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['@/pages/*', '@/features/*', '@/app/*'],
+            message: 'База не зависит от страниц и сценариев.',
+          },
+        ],
+      },
+    ],
+  },
+}, {
+  files: ['src/**/*.{ts,vue}'],
+  ignores: [
+    'src/shared/domain/**',
+    'src/shared/ui/**',
+    'src/shared/db/**',
+    'src/shared/state/journal.ts',
+    'src/shared/state/journal-*.ts',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: [
+              '@/shared/state/journal-runtime',
+              '@/shared/state/journal-session',
+              '@/shared/state/journal-records',
+              '@/shared/state/journal-backup',
+            ],
+            message: 'Команды журнала импортируются из @/shared/state/journal.',
+          },
+        ],
+      },
+    ],
+  },
 })

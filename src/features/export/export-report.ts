@@ -1,6 +1,6 @@
-import { isoMs } from '@/shared/domain/dates'
 import { downloadBlob } from '@/shared/lib/download'
 import { overlapMinutes } from '@/shared/domain/shifts'
+import { formatExportDate, formatExportDateTime, formatExportTime, isoMs } from '@/shared/domain/dates'
 import type { Period } from '@/shared/domain/dates'
 import type { CalendarEvent, ServiceEntry, Shift } from '@/shared/db/types'
 
@@ -22,10 +22,9 @@ export function rowsForPeriod(entries: ServiceEntry[], names: Map<string, string
     .filter(entry => inPeriod(entry.performedAt, period))
     .sort((a, b) => isoMs(a.performedAt) - isoMs(b.performedAt))
     .map((entry) => {
-      const moment = new Date(entry.performedAt)
       return {
-        date: moment.toLocaleDateString('ru-RU'),
-        time: moment.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+        date: formatExportDate(entry.performedAt),
+        time: formatExportTime(entry.performedAt),
         service: names.get(entry.serviceTypeId) ?? 'Услуга',
         patient: entry.patientLastName,
         quantity: entry.quantity,
@@ -85,8 +84,8 @@ export async function downloadXlsx(input: {
     if (minutes <= 0) continue
     shiftSheet.addRow({
       title: shift.title,
-      start: new Date(shift.startAt).toLocaleString('ru-RU'),
-      end: new Date(shift.endAt).toLocaleString('ru-RU'),
+      start: formatExportDateTime(shift.startAt),
+      end: formatExportDateTime(shift.endAt),
       hours: Math.round(minutes / 6) / 10,
     })
   }
@@ -99,7 +98,7 @@ export async function downloadXlsx(input: {
     if (!inPeriod(event.startAt, input.period)) continue
     eventSheet.addRow({
       title: event.title,
-      start: new Date(event.startAt).toLocaleString('ru-RU'),
+      start: formatExportDateTime(event.startAt),
     })
   }
   const buffer = await workbook.xlsx.writeBuffer()
