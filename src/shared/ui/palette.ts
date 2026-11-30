@@ -7,4 +7,12 @@ export const PALETTE: readonly string[] = [
   '#c4b5fd',
   '#f0d36a',
   '#8fd3ff',
+  '#ff7a59',
+  '#67c15e',
+  '#d98bff',
+  '#4c6ef5',
+  '#f25f5c',
+  '#2bbbad',
+  '#f4a4c0',
+  '#c08457',
 ]

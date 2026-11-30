@@ -2,7 +2,8 @@
   <number-field-root
     v-model="model"
     class="stepper"
-    :min="1"
+    :min="min ?? 1"
+    :max="max"
     :step="1"
     locale="ru-RU"
     :format-options="{ maximumFractionDigits: 0 }"
@@ -26,5 +27,6 @@
 <script setup lang="ts">
 import { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from 'reka-ui'
 
+defineProps<{ min?: number, max?: number }>()
 const model = defineModel<number>({ required: true })
 </script>

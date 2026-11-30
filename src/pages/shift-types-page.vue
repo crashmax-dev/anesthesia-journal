@@ -27,7 +27,7 @@
           />
           <span>
             <strong>{{ type.name }}</strong>
-            <span class="meta">{{ type.defaultDurationMinutes / 60 }} ч</span>
+            <span class="meta">{{ formatMinutes(type.defaultDurationMinutes) }}</span>
           </span>
           <span class="muted">Изменить</span>
         </button>
@@ -46,8 +46,13 @@
         >
       </label>
       <label class="label">
-        Часы
-        <number-stepper v-model="hours" />
+        Время работы
+        <input
+          v-model="durationText"
+          class="field"
+          placeholder="8:30"
+          autocomplete="off"
+        >
       </label>
       <color-swatches v-model="color" />
       <p
@@ -89,8 +94,8 @@ import AppDrawer from '@/shared/ui/app-drawer.vue'
 import PageHeader from '@/shared/ui/page-header.vue'
 import ColorSwatches from '@/shared/ui/color-swatches.vue'
 import ConfirmDialog from '@/shared/ui/confirm-dialog.vue'
-import NumberStepper from '@/shared/ui/number-stepper.vue'
 import { PALETTE } from '@/shared/ui/palette'
+import { formatMinutes } from '@/shared/domain/dates'
 import { journalErrorMessage } from '@/shared/domain/error'
 import { deleteShiftType, saveShiftType, useJournal } from '@/shared/state/journal'
 import type { ShiftType } from '@/shared/db/types'
@@ -100,7 +105,7 @@ const open = ref(false)
 const confirmDelete = ref(false)
 const name = ref('')
 const color = ref(PALETTE[1] ?? '#5b8cff')
-const hours = ref(8)
+const durationText = ref('8:00')
 const editing = ref<string | null>(null)
 const error = ref('')
 
@@ -108,7 +113,7 @@ function openCreate() {
   editing.value = null
   name.value = ''
   color.value = PALETTE[1] ?? '#5b8cff'
-  hours.value = 8
+  durationText.value = '8:00'
   error.value = ''
   open.value = true
 }
@@ -117,19 +122,41 @@ function openEdit(type: ShiftType) {
   editing.value = type.id
   name.value = type.name
   color.value = type.color
-  hours.value = Math.max(1, Math.round(type.defaultDurationMinutes / 60))
+  durationText.value = formatDuration(type.defaultDurationMinutes)
   error.value = ''
   open.value = true
 }
 
+function formatDuration(total: number) {
+  const hours = Math.floor(total / 60)
+  const minutes = total % 60
+  return `${hours}:${String(minutes).padStart(2, '0')}`
+}
+
+function parseDuration(value: string) {
+  const match = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(value.trim())
+  if (!match) return null
+  const hours = Number(match[1])
+  const minutes = match[2]
+    ? Number(match[2])
+    : 0
+  if (minutes > 59) return null
+  return hours * 60 + minutes
+}
+
 async function submit() {
   error.value = ''
+  const duration = parseDuration(durationText.value)
+  if (duration === null) {
+    error.value = 'Введите время как 8:30'
+    return
+  }
   try {
     await saveShiftType({
       id: editing.value ?? undefined,
       name: name.value,
       color: color.value,
-      defaultDurationMinutes: hours.value * 60,
+      defaultDurationMinutes: duration,
     })
     open.value = false
   } catch (reason) {
