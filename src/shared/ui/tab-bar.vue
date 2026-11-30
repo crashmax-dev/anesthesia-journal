@@ -7,6 +7,8 @@
       v-for="tab in tabs"
       :key="tab.label"
       class="tab"
+      :class="{ 'is-active': accountingOnHistory(tab.to.name) }"
+      v-bind="accountingOnHistory(tab.to.name) ? { 'aria-current': 'page' } : {}"
       :to="tab.to"
     >
       <component
@@ -19,8 +21,10 @@
 </template>
 
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { CalendarDays, ChartNoAxesColumn, NotebookPen, Settings } from '@lucide/vue'
+
+const route = useRoute()
 
 const tabs = [
   {
@@ -44,4 +48,8 @@ const tabs = [
     icon: Settings,
   },
 ]
+
+function accountingOnHistory(name: string) {
+  return name === 'accounting' && route.name === 'history'
+}
 </script>

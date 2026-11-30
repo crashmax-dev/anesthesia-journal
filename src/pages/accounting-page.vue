@@ -11,6 +11,13 @@
       <strong class="count">{{ total }}</strong>
       <span class="muted">за месяц</span>
     </p>
+    <div class="link-list below">
+      <router-link :to="historyLink">
+        <history :size="18" />
+        <span>История</span>
+        <chevron-right :size="18" />
+      </router-link>
+    </div>
     <ul class="list">
       <li
         v-for="service in services"
@@ -21,14 +28,13 @@
             class="swatch"
             :style="{ background: service.color }"
           />
-          <button
-            type="button"
-            style="all: unset; cursor: pointer"
-            @click="openHistory(service.id)"
+          <router-link
+            class="row-link"
+            :to="serviceHistoryLink(service.id)"
           >
             <strong>{{ service.name }}</strong>
             <span class="meta">История</span>
-          </button>
+          </router-link>
           <span class="count">{{ countForMonth(journal.entries, service.id, period) }}</span>
           <button
             class="icon-btn"
@@ -55,9 +61,9 @@
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ChevronRight, History, Plus } from '@lucide/vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import PageHeader from '@/shared/ui/page-header.vue'
 import MonthSwitcher from '@/shared/ui/month-switcher.vue'
@@ -84,18 +90,25 @@ function shift(delta: number) {
   })
 }
 
-function add(id: string) {
-  presetId.value = id
-  drawerOpen.value = true
-}
+const historyLink = computed(() => ({
+  name: 'history' as const,
+  query: {
+    month: formatMonthParam(month.value),
+  },
+}))
 
-function openHistory(id: string) {
-  router.push({
-    name: 'history',
+function serviceHistoryLink(id: string) {
+  return {
+    name: 'history' as const,
     query: {
       service: id,
       month: formatMonthParam(month.value),
     },
-  })
+  }
+}
+
+function add(id: string) {
+  presetId.value = id
+  drawerOpen.value = true
 }
 </script>
