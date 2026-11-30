@@ -12,18 +12,21 @@
         placeholder="Совещание, отпуск, обучение"
       >
     </label>
-    <label class="check">
-      <input
-        v-model="allDay"
-        type="checkbox"
-      >
-      Весь день
-    </label>
     <date-time-fields
       v-model:date="date"
       v-model:time="time"
-      :time-label="allDay ? 'Время не учитывается' : 'Время'"
-    />
+      :time-disabled="allDay"
+    >
+      <template #aside>
+        <label class="check">
+          <input
+            v-model="allDay"
+            type="checkbox"
+          >
+          Весь день
+        </label>
+      </template>
+    </date-time-fields>
     <label class="label">
       Описание
       <textarea

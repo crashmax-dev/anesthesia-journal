@@ -7,10 +7,6 @@
         @shift="shift"
       />
     </div>
-    <p class="total-pill">
-      <strong class="count">{{ total }}</strong>
-      <span class="muted">за месяц</span>
-    </p>
     <div class="link-list below">
       <router-link :to="historyLink">
         <history :size="18" />
@@ -47,12 +43,6 @@
         </div>
       </li>
     </ul>
-    <p
-      v-if="total === 0"
-      class="muted"
-    >
-      За этот месяц записей пока нет.
-    </p>
     <service-entry-drawer
       v-model:open="drawerOpen"
       :service-type-id="presetId"
@@ -78,7 +68,6 @@ const router = useRouter()
 const month = computed(() => parseMonthParam(route.query.month) ?? currentMonthDate())
 const period = computed(() => monthPeriod(month.value))
 const services = computed(() => journal.serviceTypes.filter(item => !item.archived))
-const total = computed(() => services.value.reduce((sum, item) => sum + countForMonth(journal.entries, item.id, period.value), 0))
 const drawerOpen = ref(false)
 const presetId = ref<string | null>(null)
 

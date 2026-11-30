@@ -21,19 +21,30 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { CalendarDays, ChartNoAxesColumn, NotebookPen, Settings } from '@lucide/vue'
 
-const route = useRoute()
+import { formatMonthParam, parseMonthParam } from '@/shared/domain/dates'
 
-const tabs = [
+const route = useRoute()
+const monthQuery = computed(() => {
+  const month = parseMonthParam(route.query.month)
+  return month
+    ? {
+        month: formatMonthParam(month),
+      }
+    : {}
+})
+
+const tabs = computed(() => [
   {
-    to: { name: 'accounting' },
+    to: { name: 'accounting', query: monthQuery.value },
     label: 'Учет',
     icon: NotebookPen,
   },
   {
-    to: { name: 'calendar' },
+    to: { name: 'calendar', query: monthQuery.value },
     label: 'Календарь',
     icon: CalendarDays,
   },
@@ -47,7 +58,7 @@ const tabs = [
     label: 'Настройки',
     icon: Settings,
   },
-]
+])
 
 function accountingOnHistory(name: string) {
   return name === 'accounting' && route.name === 'history'

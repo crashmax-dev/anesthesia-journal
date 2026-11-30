@@ -4,32 +4,46 @@
       :title="formatDayLong(day)"
       :parents="[{ label: 'Календарь', to: { name: 'calendar', query: route.query } }]"
     />
-    <p class="total-pill">
-      <strong class="count">{{ total }}</strong><span class="muted">услуг</span>
-    </p>
-    <div class="split below">
-      <button
-        class="btn btn-primary"
-        type="button"
-        @click="openShift(null)"
-      >
-        Смена
-      </button>
-      <button
-        class="btn"
-        type="button"
-        @click="openEvent(null)"
-      >
-        Событие
-      </button>
+    <div class="day-bar">
+      <p class="day-summary">
+        {{ summary }}
+      </p>
+      <dropdown-menu-root>
+        <dropdown-menu-trigger class="btn btn-ghost">
+          <plus
+            :size="18"
+            aria-hidden="true"
+          />
+          Добавить
+        </dropdown-menu-trigger>
+        <dropdown-menu-portal>
+          <dropdown-menu-content
+            class="menu"
+            align="end"
+            :side-offset="8"
+          >
+            <dropdown-menu-item
+              class="menu-item"
+              @select="openShift(null)"
+            >
+              <strong>Новая смена</strong>
+              <span class="meta">Интервал работы</span>
+            </dropdown-menu-item>
+            <dropdown-menu-item
+              class="menu-item"
+              @select="openEvent(null)"
+            >
+              <strong>Новое событие</strong>
+              <span class="meta">Заметка, отпуск, совещание</span>
+            </dropdown-menu-item>
+          </dropdown-menu-content>
+        </dropdown-menu-portal>
+      </dropdown-menu-root>
     </div>
-    <h2
-      class="page-kicker"
-      style="margin-top: 22px"
+    <ul
+      v-if="shifts.length"
+      class="list"
     >
-      Смены
-    </h2>
-    <ul class="list">
       <li
         v-for="shift in shifts"
         :key="shift.id"
@@ -37,7 +51,6 @@
         <button
           class="row"
           type="button"
-          style="width: 100%"
           @click="openShift(shift)"
         >
           <span
@@ -51,47 +64,43 @@
         </button>
       </li>
     </ul>
-    <p
-      v-if="shifts.length === 0"
-      class="muted"
-    >
-      Смены нет. Услуги все равно можно смотреть.
-    </p>
-    <h2
-      class="page-kicker"
-      style="margin-top: 22px"
-    >
-      События
-    </h2>
-    <ul class="list">
-      <li
-        v-for="event in events"
-        :key="event.id"
-      >
-        <button
-          class="row"
-          type="button"
-          style="width: 100%"
-          @click="openEvent(event)"
+    <template v-if="events.length">
+      <h2 class="section-head">
+        События
+      </h2>
+      <ul class="list">
+        <li
+          v-for="event in events"
+          :key="event.id"
         >
-          <span
-            class="swatch"
-            :style="{ background: event.color }"
-          />
-          <span>
-            <strong>{{ event.title }}</strong>
-            <span class="meta">{{ event.allDay ? 'Весь день' : formatTime(event.startAt) }}</span>
-          </span>
-        </button>
-      </li>
-    </ul>
-    <h2
-      class="page-kicker"
-      style="margin-top: 22px"
-    >
+          <button
+            class="row"
+            type="button"
+            @click="openEvent(event)"
+          >
+            <span
+              class="swatch"
+              :style="{ background: event.color }"
+            />
+            <span>
+              <strong>{{ event.title }}</strong>
+              <span class="meta">{{ event.allDay ? 'Весь день' : formatTime(event.startAt) }}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </template>
+    <h2 class="section-head">
       Услуги
+      <span
+        v-if="total"
+        class="section-count"
+      >{{ total }}</span>
     </h2>
-    <ul class="list">
+    <ul
+      v-if="entries.length"
+      class="list"
+    >
       <li
         v-for="entry in entries"
         :key="entry.id"
@@ -99,7 +108,6 @@
         <button
           class="row"
           type="button"
-          style="width: 100%"
           @click="openEntry(entry)"
         >
           <span>
@@ -110,8 +118,8 @@
       </li>
     </ul>
     <p
-      v-if="entries.length === 0"
-      class="muted"
+      v-else
+      class="muted section-note"
     >
       В этот день услуг нет.
     </p>
@@ -133,8 +141,10 @@
 </template>
 
 <script setup lang="ts">
+import { Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
 
 import PageHeader from '@/shared/ui/page-header.vue'
 import EventDrawer from '@/features/events/event-drawer.vue'
@@ -157,12 +167,30 @@ const shifts = computed(() => journal.shifts.filter(item => overlapsDay(item.sta
 const events = computed(() => journal.events.filter(item => eventOnDay(item, day.value)))
 const entries = computed(() => entriesOnDate(journal.entries, day.value))
 const total = computed(() => entries.value.reduce((sum, entry) => sum + entry.quantity, 0))
+const summary = computed(() => {
+  const [shift] = shifts.value
+  let shiftPart = 'Без смены'
+  if (shifts.value.length === 1 && shift) shiftPart = `${shift.title} · ${shiftSpan(shift)}`
+  else if (shifts.value.length > 1) shiftPart = `${shifts.value.length} ${plural(shifts.value.length, ['смена', 'смены', 'смен'])}`
+  if (!total.value) return shiftPart
+  return `${shiftPart} · ${total.value} ${plural(total.value, ['услуга', 'услуги', 'услуг'])}`
+})
 const shiftOpen = ref(false)
 const eventOpen = ref(false)
 const entryOpen = ref(false)
 const editingShift = ref<Shift | null>(null)
 const editingEvent = ref<CalendarEvent | null>(null)
 const editingEntry = ref<ServiceEntry | null>(null)
+
+function plural(count: number, forms: [string, string, string]) {
+  const [one, few, many] = forms
+  const value = Math.abs(count) % 100
+  const last = value % 10
+  if (value > 10 && value < 20) return many
+  if (last > 1 && last < 5) return few
+  if (last === 1) return one
+  return many
+}
 
 function nameOf(id: string) {
   return journal.serviceTypes.find(item => item.id === id)?.name ?? 'Услуга'

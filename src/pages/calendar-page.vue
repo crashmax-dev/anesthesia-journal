@@ -1,13 +1,13 @@
 <template>
   <section>
     <page-header title="Календарь" />
-    <div style="margin: 18px 0">
+    <div class="below">
       <month-switcher
         :month="month"
         @shift="shift"
       />
     </div>
-    <div class="calendar-grid">
+    <div class="calendar-grid below">
       <span
         v-for="label in WEEKDAYS"
         :key="label"
