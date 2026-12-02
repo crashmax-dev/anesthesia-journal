@@ -29,7 +29,6 @@
             :to="serviceHistoryLink(service.id)"
           >
             <strong>{{ service.name }}</strong>
-            <span class="meta">История</span>
           </router-link>
           <span class="count">{{ countForMonth(journal.entries, service.id, period) }}</span>
           <button

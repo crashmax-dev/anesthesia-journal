@@ -194,6 +194,14 @@ img {
   text-align: left;
 }
 
+.row-single {
+  grid-template-columns: minmax(0, 1fr);
+
+  > span {
+    min-width: 0;
+  }
+}
+
 .catalog-row {
   grid-template-columns: auto 1fr auto;
   cursor: pointer;
@@ -272,7 +280,7 @@ img {
 
 .btn-danger {
   background: var(--danger);
-  color: white;
+  color: var(--danger-ink);
 }
 
 .field,
@@ -372,7 +380,6 @@ img {
   text-decoration: none;
 }
 
-.tab.router-link-active,
 .tab.is-active {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--text);
@@ -949,4 +956,39 @@ img {
 
 .link-list .link-status {
   color: var(--text);
+}
+
+.sr-only {
+  position: absolute;
+  margin: -1px;
+  border: 0;
+  padding: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.btn:active,
+.tab:active,
+.pad-key:active,
+.day-cell:active,
+.row:active,
+.choice:active,
+.segmented button:active,
+.icon-btn.ghost:active,
+.btn-ghost:active {
+  background: color-mix(in srgb, var(--text) 8%, var(--card));
+}
+
+.btn-primary:active,
+.icon-btn:not(.ghost):active,
+.choice[data-active='true']:active,
+.segmented button[data-active='true']:active {
+  background: color-mix(in srgb, #000 12%, var(--accent));
+}
+
+.btn-danger:active {
+  background: color-mix(in srgb, #000 12%, var(--danger));
 }

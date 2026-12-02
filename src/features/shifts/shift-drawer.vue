@@ -11,6 +11,7 @@
         type="button"
         class="choice"
         :data-active="shiftTypeId === type.id"
+        :aria-pressed="shiftTypeId === type.id"
         @click="applyType(type.id)"
       >
         {{ type.name }}
@@ -73,6 +74,7 @@
         type="button"
         class="choice"
         :data-active="scope === 'one'"
+        :aria-pressed="scope === 'one'"
         @click="scope = 'one'"
       >
         Эта
@@ -81,6 +83,7 @@
         type="button"
         class="choice"
         :data-active="scope === 'following'"
+        :aria-pressed="scope === 'following'"
         @click="scope = 'following'"
       >
         Эта и следующие
@@ -89,6 +92,7 @@
         type="button"
         class="choice"
         :data-active="scope === 'all'"
+        :aria-pressed="scope === 'all'"
         @click="scope = 'all'"
       >
         Вся серия

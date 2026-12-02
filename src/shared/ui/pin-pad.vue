@@ -1,5 +1,11 @@
 <template>
-  <div>
+  <div ref="root">
+    <p
+      class="sr-only"
+      aria-live="polite"
+    >
+      Введено {{ pin.length }} из {{ length }}
+    </p>
     <div
       class="pin-dots"
       aria-hidden="true"
@@ -44,14 +50,15 @@
 </template>
 
 <script setup lang="ts">
-import { watch } from 'vue'
 import { Delete } from '@lucide/vue'
+import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
 import type { PinLength } from '@/shared/db/types'
 
 const props = defineProps<{ length: PinLength, disabled?: boolean }>()
 const pin = defineModel<string>({ required: true })
 const emit = defineEmits<{ submit: [] }>()
+const root = useTemplateRef('root')
 const digits = [
   '1',
   '2',
@@ -80,4 +87,32 @@ function press(key: string) {
   pin.value = buffer
   if (buffer.length === props.length) emit('submit')
 }
+
+function typingTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
+}
+
+function padVisible() {
+  const el = root.value
+  if (!el || el.getClientRects().length === 0) return false
+  return !el.closest('[data-state="closed"]')
+}
+
+function onKey(event: KeyboardEvent) {
+  if (props.disabled || !padVisible() || typingTarget(event.target)) return
+  if (event.key === 'Backspace') {
+    event.preventDefault()
+    press('back')
+    return
+  }
+  if (/^\d$/.test(event.key)) {
+    event.preventDefault()
+    press(event.key)
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>

@@ -49,6 +49,7 @@
         <button
           type="button"
           :data-active="quantityMode === 'single'"
+          :aria-pressed="quantityMode === 'single'"
           @click="quantityMode = 'single'"
         >
           Одна запись
@@ -56,6 +57,7 @@
         <button
           type="button"
           :data-active="quantityMode === 'counter'"
+          :aria-pressed="quantityMode === 'counter'"
           @click="quantityMode = 'counter'"
         >
           Счетчик

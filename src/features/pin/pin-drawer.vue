@@ -31,6 +31,7 @@
         <button
           type="button"
           :data-active="length === 4"
+          :aria-pressed="length === 4"
           @click="pickLength(4)"
         >
           4 цифры
@@ -38,6 +39,7 @@
         <button
           type="button"
           :data-active="length === 6"
+          :aria-pressed="length === 6"
           @click="pickLength(6)"
         >
           6 цифр
@@ -49,16 +51,11 @@
         :disabled="pending"
         @submit="submit"
       />
-      <p
-        v-if="pending"
-        class="muted"
-      >
-        Проверяю PIN…
-      </p>
     </template>
     <p
       v-if="error"
       class="error"
+      style="text-align: center;"
     >
       {{ error }}
     </p>

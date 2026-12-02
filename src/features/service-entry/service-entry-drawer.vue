@@ -1,7 +1,7 @@
 <template>
   <app-drawer
     v-model:open="open"
-    :title="selected?.quantityMode === 'counter' ? 'Добавить осмотр' : 'Добавить услугу'"
+    :title="entry ? 'Запись' : (selected?.quantityMode === 'counter' ? 'Добавить осмотр' : 'Добавить услугу')"
   >
     <label class="label">
       Услуга

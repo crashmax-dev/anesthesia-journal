@@ -5,17 +5,24 @@
   >
     <router-link
       v-for="tab in tabs"
-      :key="tab.label"
-      class="tab"
-      :class="{ 'is-active': accountingOnHistory(tab.to.name) }"
-      v-bind="accountingOnHistory(tab.to.name) ? { 'aria-current': 'page' } : {}"
+      :key="tab.id"
+      v-slot="{ href, navigate }"
+      custom
       :to="tab.to"
     >
-      <component
-        :is="tab.icon"
-        :size="20"
-      />
-      {{ tab.label }}
+      <a
+        class="tab"
+        :class="{ 'is-active': current(tab.id) }"
+        :href="href"
+        :aria-current="current(tab.id) ? 'page' : undefined"
+        @click="navigate"
+      >
+        <component
+          :is="tab.icon"
+          :size="20"
+        />
+        {{ tab.label }}
+      </a>
     </router-link>
   </nav>
 </template>
@@ -26,6 +33,20 @@ import { RouterLink, useRoute } from 'vue-router'
 import { CalendarDays, ChartNoAxesColumn, NotebookPen, Settings } from '@lucide/vue'
 
 import { formatMonthParam, parseMonthParam } from '@/shared/domain/dates'
+
+const TAB_ROUTES = {
+  accounting: ['accounting', 'history'],
+  calendar: ['calendar', 'calendar-day'],
+  reports: ['reports'],
+  more: [
+    'more',
+    'services',
+    'shift-types',
+    'backup',
+  ],
+} as const
+
+type TabId = keyof typeof TAB_ROUTES
 
 const route = useRoute()
 const monthQuery = computed(() => {
@@ -39,28 +60,35 @@ const monthQuery = computed(() => {
 
 const tabs = computed(() => [
   {
-    to: { name: 'accounting', query: monthQuery.value },
+    id: 'accounting' as const,
+    to: { name: 'accounting' as const, query: monthQuery.value },
     label: 'Учет',
     icon: NotebookPen,
   },
   {
-    to: { name: 'calendar', query: monthQuery.value },
+    id: 'calendar' as const,
+    to: { name: 'calendar' as const, query: monthQuery.value },
     label: 'Календарь',
     icon: CalendarDays,
   },
   {
-    to: { name: 'reports' },
+    id: 'reports' as const,
+    to: route.name === 'reports'
+      ? { name: 'reports' as const, query: route.query }
+      : { name: 'reports' as const, query: monthQuery.value },
     label: 'Отчеты',
     icon: ChartNoAxesColumn,
   },
   {
-    to: { name: 'more' },
+    id: 'more' as const,
+    to: { name: 'more' as const },
     label: 'Настройки',
     icon: Settings,
   },
 ])
 
-function accountingOnHistory(name: string) {
-  return name === 'accounting' && route.name === 'history'
+function current(id: TabId) {
+  const name = route.name
+  return typeof name === 'string' && (TAB_ROUTES[id] as readonly string[]).includes(name)
 }
 </script>

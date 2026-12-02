@@ -106,7 +106,7 @@
         :key="entry.id"
       >
         <button
-          class="row"
+          class="row row-single"
           type="button"
           @click="openEntry(entry)"
         >
